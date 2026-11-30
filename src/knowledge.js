@@ -133,8 +133,29 @@ const SCHEME_GUIDES = [
       bn: ['প্রথম ধাপ: পরিবার PHC-র তালিকায় আছে কিনা দেখুন।', 'দ্বিতীয় ধাপ: প্রত্যেকের আধার আর রেশন কার্ড নিন।', 'তৃতীয় ধাপ: দুটোতে নাম মেলান। না মিললে PHC হেল্প ডেস্কে পাঠান।', 'চতুর্থ ধাপ: নথিভুক্ত করান আর প্রতি সন্ধ্যায় ANM-কে সংখ্যা জানান। সাধারণ ভুল: শিশুদের আধার বাদ পড়া।'],
       ta: ['படி 1: குடும்பம் PHC பட்டியலில் உள்ளதா என்று பாருங்கள்.', 'படி 2: ஒவ்வொருவரின் ஆதார் மற்றும் ரேஷன் அட்டையைப் பெறுங்கள்.', 'படி 3: இரண்டிலும் பெயர் பொருந்துகிறதா பாருங்கள். இல்லையெனில் PHC உதவி மையத்திற்கு அனுப்புங்கள்.', 'படி 4: பதிவு செய்து, ஒவ்வொரு மாலையும் ANM-இடம் எண்ணிக்கையைச் சொல்லுங்கள். பொதுவான தவறு: குழந்தைகளின் ஆதார் விடுபடுவது.']
     }
+  },
+  {
+    id: 'vaccination',
+    names: ['vaccine', 'vaccination', 'tika', 'teeka', 'टीका', 'टीकाकरण', 'টিকা', 'টিকাকরণ', 'தடுப்பூசி'],
+    steps: {
+      en: ['Step 1: At birth: BCG, polio and Hepatitis B.', 'Step 2: At 6, 10 and 14 weeks: polio, pentavalent and rotavirus.', 'Step 3: At 9 months: first dose of measles-rubella.', 'Step 4: Tell families one day before the village health day.'],
+      hi: ['पहला कदम: जन्म पर BCG, पोलियो और हेपेटाइटिस B का टीका।', 'दूसरा कदम: 6, 10 और 14 हफ्ते पर पोलियो, पेंटावैलेंट और रोटावायरस।', 'तीसरा कदम: 9 महीने पर खसरा-रूबेला की पहली खुराक।', 'चौथा कदम: ग्राम स्वास्थ्य दिवस से एक दिन पहले परिवारों को बताइए।'],
+      bn: ['প্রথম ধাপ: জন্মের সময় BCG, পোলিও আর হেপাটাইটিস B টিকা।', 'দ্বিতীয় ধাপ: ৬, ১০ আর ১৪ সপ্তাহে পোলিও, পেন্টাভ্যালেন্ট আর রোটাভাইরাস।', 'তৃতীয় ধাপ: ৯ মাসে হাম-রুবেলার প্রথম ডোজ।', 'চতুর্থ ধাপ: গ্রাম স্বাস্থ্য দিবসের এক দিন আগে পরিবারগুলোকে জানান।'],
+      ta: ['படி 1: பிறந்தவுடன் BCG, போலியோ, ஹெபடைடிஸ் B தடுப்பூசி.', 'படி 2: 6, 10, 14 வாரங்களில் போலியோ, பென்டாவேலண்ட், ரோட்டாவைரஸ்.', 'படி 3: 9 மாதத்தில் தட்டம்மை-ரூபெல்லா முதல் டோஸ்.', 'படி 4: கிராம சுகாதார தினத்திற்கு ஒரு நாள் முன்பு குடும்பங்களுக்குத் தெரிவியுங்கள்.']
+    }
+  },
+  {
+    id: 'pregnancy',
+    names: ['pregnancy', 'pregnant', 'garbh', 'गर्भ', 'गर्भावस्था', 'गर्भवती', 'প্রেগন্যান্সি', 'গর্ভ', 'গর্ভাবস্থা', 'கர்ப்ப'],
+    steps: {
+      en: ['Step 1: Register the pregnancy early.', 'Step 2: Make sure she has at least 4 check-ups at the health centre.', 'Step 3: Iron tablets every day from the fourth month.', 'Step 4: Bleeding, severe headache, swelling, fits or high fever: take her to the PHC or call 108 immediately.'],
+      hi: ['पहला कदम: गर्भावस्था का पंजीकरण जल्दी कराइए।', 'दूसरा कदम: स्वास्थ्य केंद्र पर कम से कम 4 जांच करवाइए।', 'तीसरा कदम: चौथे महीने से रोज़ आयरन की गोली।', 'चौथा कदम: खून बहना, तेज़ सिरदर्द, सूजन, दौरे या तेज़ बुखार हो तो तुरंत PHC ले जाइए या 108 पर कॉल कीजिए।'],
+      bn: ['প্রথম ধাপ: গর্ভাবস্থা তাড়াতাড়ি নথিভুক্ত করান।', 'দ্বিতীয় ধাপ: স্বাস্থ্যকেন্দ্রে অন্তত ৪টি চেকআপ করান।', 'তৃতীয় ধাপ: চতুর্থ মাস থেকে রোজ আয়রন ট্যাবলেট।', 'চতুর্থ ধাপ: রক্তপাত, তীব্র মাথাব্যথা, ফোলা, খিঁচুনি বা জোর জ্বর হলে এখনই PHC-তে নিয়ে যান বা ১০৮-এ ফোন করুন।'],
+      ta: ['படி 1: கர்ப்பத்தை சீக்கிரம் பதிவு செய்யுங்கள்.', 'படி 2: சுகாதார நிலையத்தில் குறைந்தது 4 பரிசோதனைகள் செய்யுங்கள்.', 'படி 3: நான்காம் மாதத்திலிருந்து தினமும் இரும்புச் சத்து மாத்திரை.', 'படி 4: இரத்தப்போக்கு, கடும் தலைவலி, வீக்கம், வலிப்பு அல்லது அதிக காய்ச்சல் இருந்தால் உடனே PHC-க்கு அழைத்துச் செல்லுங்கள் அல்லது 108-ஐ அழையுங்கள்.']
+    }
   }
 ];
+
 
 // Very small retrieval: score each section by keyword hits in the question.
 function normalise(s) {
@@ -156,9 +177,20 @@ function searchSections(question) {
   return results.sort((a, b) => b.score - a.score);
 }
 
-function findScheme(text) {
+// "first / second / third" in any language picks a scheme from the spoken list.
+const ORDINALS = [
+  ['1', 'पहला', 'पहली', 'पहले', 'first', 'one', 'एक', 'ek', 'প্রথম', 'প্রথমটা', 'এক', 'முதல்', 'முதலாவது', 'ஒன்று'],
+  ['2', 'दूसरा', 'दूसरी', 'दूसरे', 'second', 'two', 'दो', 'do', 'দ্বিতীয়', 'দুই', 'இரண்டாவது', 'இரண்டு'],
+  ['3', 'तीसरा', 'तीसरी', 'तीसरे', 'third', 'three', 'तीन', 'teen', 'তৃতীয়', 'তিন', 'மூன்றாவது', 'மூன்று']
+];
+
+function findScheme(text, { allowOrdinal = false } = {}) {
   const q = normalise(text);
-  return SCHEME_GUIDES.find(g => g.names.some(n => q.includes(n.toLowerCase()))) || null;
+  const byName = SCHEME_GUIDES.find(g => g.names.some(n => q.includes(n.toLowerCase())));
+  if (byName || !allowOrdinal) return byName || null;
+  const tokens = q.split(/\s+/).filter(Boolean);
+  const idx = ORDINALS.findIndex(words => words.some(w => tokens.includes(w.toLowerCase())));
+  return idx >= 0 && SCHEME_GUIDES[idx] ? SCHEME_GUIDES[idx] : null;
 }
 
 module.exports = { DOCUMENTS, SCHEME_GUIDES, searchSections, findScheme };

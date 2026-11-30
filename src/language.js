@@ -41,7 +41,7 @@ const PHRASES = {
   visitConfirm: { hi: 'मैंने लिखा: {summary}। क्या यह सही है?', bn: 'আমি লিখেছি: {summary}। এটা কি ঠিক?', ta: 'நான் எழுதியது: {summary}. இது சரியா?', en: 'I wrote: {summary}. Is this correct?' },
   visitSaved: { hi: 'विज़िट सेव हो गई।', bn: 'ভিজিট সেভ হয়েছে।', ta: 'வருகை சேமிக்கப்பட்டது.', en: 'Visit saved.' },
   visitRetry: { hi: 'ठीक है, कृपया दोबारा बोलिए।', bn: 'ঠিক আছে, আবার বলুন।', ta: 'சரி, மீண்டும் சொல்லுங்கள்.', en: 'Okay, please say it again.' },
-  schemeList: { hi: 'मैं ये योजनाएँ समझा सकती हूँ: {list}। कौन सी?', bn: 'আমি এই প্রকল্পগুলো বোঝাতে পারি: {list}। কোনটা?', ta: 'நான் விளக்கக்கூடிய திட்டங்கள்: {list}. எது?', en: 'I can explain: {list}. Which one?' },
+  schemeList: { hi: 'मैं ये योजनाएँ समझा सकती हूँ: {list}। नाम या नंबर बोलिए, जैसे "पहला"।', bn: 'আমি এই প্রকল্পগুলো বোঝাতে পারি: {list}। নাম বা নম্বর বলুন, যেমন "প্রথম"।', ta: 'நான் விளக்கக்கூடியவை: {list}. பெயர் அல்லது எண்ணைச் சொல்லுங்கள், உதாரணமாக "முதல்".', en: 'I can explain: {list}. Say the name or number, like "first".' },
   schemeNext: { hi: 'आगे के लिए "आगे" बोलिए।', bn: 'পরের ধাপের জন্য "পরের" বলুন।', ta: 'அடுத்த படிக்கு "அடுத்து" என்று சொல்லுங்கள்.', en: 'Say "next" to continue.' },
   schemeDone: { hi: 'सभी कदम पूरे हुए।', bn: 'সব ধাপ শেষ।', ta: 'எல்லா படிகளும் முடிந்தன.', en: 'That was the last step.' },
   docSummaryIntro: { hi: 'इस कागज़ में:', bn: 'এই কাগজে:', ta: 'இந்த ஆவணத்தில்:', en: 'This document says:' },
@@ -54,6 +54,13 @@ const PHRASES = {
   offline: { hi: 'इंटरनेट नहीं है। इंटरनेट आते ही भेज दिया जाएगा।', bn: 'ইন্টারনেট নেই। ইন্টারনেট এলেই পাঠানো হবে।', ta: 'இணையம் இல்லை. இணையம் வந்ததும் அனுப்பப்படும்.', en: 'No internet. It will be sent as soon as you are back online.' },
   blurry: { hi: 'फोटो साफ़ नहीं है। रोशनी में सीधी फोटो लीजिए।', bn: 'ছবি পরিষ্কার নয়। আলোতে সোজা করে ছবি তুলুন।', ta: 'புகைப்படம் தெளிவாக இல்லை. வெளிச்சத்தில் நேராக எடுங்கள்.', en: 'The photo is not clear. Take a straight photo in good light.' },
   supervisorReply: { hi: 'सुपरवाइज़र का जवाब: {reply}', bn: 'সুপারভাইজারের উত্তর: {reply}', ta: 'மேற்பார்வையாளரின் பதில்: {reply}', en: 'Your supervisor replied: {reply}' },
+  goodbye: {
+    hi: 'ठीक है, धन्यवाद! जब भी ज़रूरत हो, माइक दबाकर पूछिए।', bn: 'ঠিক আছে, ধন্যবাদ! যখন দরকার, মাইক টিপে জিজ্ঞেস করবেন।',
+    ta: 'சரி, நன்றி! தேவைப்படும்போது மைக்கை அழுத்தி கேளுங்கள்.', en: 'Okay, thank you! Tap the mic whenever you need me.'
+  },
+  askAway: { hi: 'जी, पूछिए।', bn: 'হ্যাঁ, বলুন।', ta: 'சரி, கேளுங்கள்.', en: 'Sure, go ahead and ask.' },
+  guideStopped: { hi: 'ठीक है, गाइड बंद कर दी। और कुछ पूछना है?', bn: 'ঠিক আছে, গাইড বন্ধ করলাম। আর কিছু জানতে চান?', ta: 'சரி, வழிகாட்டியை நிறுத்திவிட்டேன். வேறு ஏதாவது கேட்க வேண்டுமா?', en: 'Okay, I stopped the guide. Anything else?' },
+  visitCancelled: { hi: 'ठीक है, यह विज़िट नहीं लिखी।', bn: 'ঠিক আছে, এই ভিজিট লেখা হলো না।', ta: 'சரி, இந்த வருகை பதிவு செய்யப்படவில்லை.', en: 'Okay, I did not save this visit.' },
   keyNotSet: {
     hi: 'फोटो पढ़ने के लिए AI key सेट नहीं है। अभी नमूना सर्कुलर चुनिए।',
     bn: 'ছবি পড়ার জন্য AI key সেট করা নেই। এখন নমুনা সার্কুলার বেছে নিন।',
@@ -68,8 +75,20 @@ const INTENTS = {
   scheme: ['scheme', 'yojana', 'योजना', 'स्कीम', 'প্রকল্প', 'স্কিম', 'যোজনা', 'திட்டம்', 'ஸ்கீம்'],
   next: ['next', 'aage', 'आगे', 'পরের', 'அடுத்து', 'அடுத்தது'],
   yes: ['yes', 'haan', 'han', 'हाँ', 'हां', 'हा', 'सही', 'হ্যাঁ', 'হাঁ', 'ঠিক', 'ஆம்', 'ஆமாம்', 'சரி'],
-  no: ['no', 'nahi', 'नहीं', 'नही', 'না', 'இல்லை']
+  no: ['no', 'nahi', 'नहीं', 'नही', 'না', 'இல்லை'],
+  cancel: ['cancel', 'रहने दो', 'रहने दीजिए', 'छोड़ो', 'छोड़ दो', 'बंद करो', 'rehne do', 'বাতিল', 'থাক', 'বাদ দাও', 'வேண்டாம்', 'ரத்து', 'விடுங்கள்']
 };
+
+// Short replies that are not questions ("no", "thanks", "hello"...).
+const SMALL_TALK = {
+  greet: ['hello', 'hi', 'hey', 'namaste', 'namaskar', 'नमस्ते', 'नमस्कार', 'हेलो', 'हैलो', 'हाय', 'নমস্কার', 'হ্যালো', 'வணக்கம்', 'ஹலோ'],
+  done: ['no', 'nahi', 'nahin', 'नहीं', 'नही', 'ना', 'bas', 'बस', 'dhanyavad', 'धन्यवाद', 'शुक्रिया', 'thanks', 'thank', 'bye', 'अलविदा', 'nothing',
+    'না', 'ধন্যবাদ', 'বুঝেছি', 'இல்லை', 'நன்றி', 'புரிந்தது', 'போதும்'],
+  yes: ['yes', 'haan', 'han', 'हाँ', 'हां', 'हा', 'जी', 'ji', 'sure', 'হ্যাঁ', 'হাঁ', 'ஆம்', 'ஆமாம்'],
+  filler: ['ok', 'okay', 'ठीक', 'theek', 'है', 'hai', 'समझ', 'गई', 'गया', 'got', 'it', 'you', 'और', 'कुछ', 'आपका', 'जी', 'done', 'fine', 'good',
+    'ঠিক', 'আছে', 'আর', 'কিছু', 'আপনাকে', 'சரி', 'வேறு', 'எதுவும்', 'ரொம்ப', 'அவ்வளவுதான்']
+};
+
 
 // Danger signs from a fixed list. Any match triggers an urgent referral message.
 const DANGER_SIGNS = [
@@ -97,6 +116,18 @@ function hasWord(text, words) {
   return words.some(w => tokens.includes(w.toLowerCase()));
 }
 
+// Returns 'greet' | 'done' | 'yes' | null for short non-question replies.
+function smallTalk(text) {
+  const tokens = (text || '').toLowerCase().replace(/[?.,!।]/g, ' ').split(/\s+/).filter(Boolean);
+  if (!tokens.length || tokens.length > 5) return null;
+  const all = [...SMALL_TALK.greet, ...SMALL_TALK.done, ...SMALL_TALK.yes, ...SMALL_TALK.filler];
+  if (!tokens.every(tk => all.includes(tk))) return null;
+  if (tokens.some(tk => SMALL_TALK.greet.includes(tk))) return 'greet';
+  if (tokens.some(tk => SMALL_TALK.done.includes(tk))) return 'done';
+  if (tokens.every(tk => SMALL_TALK.yes.includes(tk))) return 'yes';
+  return 'done'; // "ठीक है", "ok", "समझ गई"
+}
+
 function detectIntent(text) {
   if (hasAny(text, INTENTS.visit)) return 'visit';
   if (hasAny(text, INTENTS.scheme)) return 'scheme';
@@ -109,4 +140,4 @@ function findDangerSigns(text) {
   return DANGER_SIGNS.filter(w => q.includes(w.toLowerCase()));
 }
 
-module.exports = { LANGS, PHRASES, INTENTS, t, hasAny, hasWord, detectIntent, findDangerSigns };
+module.exports = { LANGS, PHRASES, INTENTS, t, hasAny, hasWord, detectIntent, findDangerSigns, smallTalk };

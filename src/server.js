@@ -73,10 +73,14 @@ async function answerQuestion(session, text, l) {
     // AI call failed: fall through to rules
   }
 
+  // Prefer the document she just opened, if the question fits it.
+  const openDoc = session.docId ? kb.DOCUMENTS.find(d => d.id === session.docId) : null;
   if (hits.length) {
-    const best = hits[0];
+    const best = (openDoc && hits.find(h => h.doc.id === openDoc.id)) || hits[0];
     return { found: true, text: best.section.answer[l] || best.section.answer.en, source: best.doc.title[l] };
   }
+  // "What does this say?" about the open document: explain it again.
+  if (openDoc) return { found: true, text: sampleSummary(openDoc, l), source: openDoc.title[l] };
   return { found: false };
 }
 
@@ -113,9 +117,17 @@ app.post('/api/talk', async (req, res) => {
   }
 
   const intent = lang.detectIntent(text);
+  const talk = lang.smallTalk(text);           // 'greet' | 'done' | 'yes' | null
+  const cancel = lang.hasAny(text, lang.INTENTS.cancel);
+  const inVisit = s.mode === 'visit-narrate' || s.mode === 'visit-confirm';
+  const inScheme = s.mode === 'scheme-pick' || s.mode === 'scheme-steps';
 
   // 2. Continue whatever flow she is in.
-  if (s.mode === 'visit-narrate') {
+  if (inVisit && (cancel || (s.mode === 'visit-narrate' && talk === 'done'))) {
+    s.mode = 'idle';
+    s.pendingVisit = null;
+    out.reply += lang.t('visitCancelled', l) + ' ' + lang.t('more', l);
+  } else if (s.mode === 'visit-narrate') {
     s.pendingVisit = await visit.extractVisit(text, l);
     s.pendingVisit.raw = text;
     s.mode = 'visit-confirm';
@@ -140,8 +152,11 @@ app.post('/api/talk', async (req, res) => {
       out.reply += lang.t('visitConfirm', l, { summary: visit.summarise(s.pendingVisit) });
       out.data = s.pendingVisit;
     }
+  } else if (inScheme && (cancel || talk === 'done')) {
+    s.mode = 'idle';
+    out.reply += lang.t('guideStopped', l);
   } else if (s.mode === 'scheme-pick' || (intent === 'scheme' && s.mode !== 'scheme-steps')) {
-    const guide = kb.findScheme(text);
+    const guide = kb.findScheme(text, { allowOrdinal: s.mode === 'scheme-pick' });
     if (guide) {
       s.scheme = guide.id;
       s.step = 0;
@@ -149,10 +164,12 @@ app.post('/api/talk', async (req, res) => {
       out.reply += guide.steps[l][0] + ' ' + lang.t('schemeNext', l);
     } else {
       s.mode = 'scheme-pick';
-      const list = kb.DOCUMENTS.filter(d => kb.SCHEME_GUIDES.some(g => g.id === d.id)).map(d => d.title[l]).join(', ');
+      const list = kb.SCHEME_GUIDES
+        .map((g, i) => `${i + 1}. ${kb.DOCUMENTS.find(d => d.id === g.id).title[l]}`)
+        .join(', ');
       out.reply += lang.t('schemeList', l, { list });
     }
-  } else if (s.mode === 'scheme-steps' && intent === 'next') {
+  } else if (s.mode === 'scheme-steps' && (intent === 'next' || talk === 'yes')) {
     const guide = kb.SCHEME_GUIDES.find(g => g.id === s.scheme);
     s.step += 1;
     if (s.step < guide.steps[l].length) {
@@ -176,8 +193,12 @@ app.post('/api/talk', async (req, res) => {
       s.mode = 'visit-narrate';
       out.reply += lang.t('visitStart', l);
     }
+  } else if (talk && !out.danger) {
+    // 3. Not a question: hello / yes / no-thanks.
+    s.mode = 'idle';
+    out.reply += talk === 'greet' ? lang.t('welcome', l) : talk === 'yes' ? lang.t('askAway', l) : lang.t('goodbye', l);
   } else if (!out.danger) {
-    // 3. A normal question.
+    // 4. A normal question.
     if (s.mode === 'scheme-steps') s.mode = 'idle';
     const ans = await answerQuestion(s, text, l);
     if (ans.found) {
@@ -216,6 +237,7 @@ app.post('/api/read-doc', async (req, res) => {
   }
 
   s.docContext = text;
+  s.docId = sampleDoc ? sampleDoc.id : null;
   let summary = null;
   if (llm.isConfigured()) {
     summary = await llm.chat([
