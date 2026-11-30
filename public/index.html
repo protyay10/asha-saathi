@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ASHA Saathi</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo">◉</span>
+      <div>
+        <h1>ASHA Saathi</h1>
+        <p class="tag">Voice companion for ASHA workers</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <button id="langBtn" class="chip" title="Change language">हिन्दी</button>
+      <a class="chip ghost" href="/supervisor.html" target="_blank">Supervisor ↗</a>
+    </div>
+  </header>
+
+  <div id="aiBanner" class="banner"></div>
+
+  <!-- First-time setup: pick language and name -->
+  <section id="setup" class="card setup hidden">
+    <h2>अपनी भाषा चुनिए · Choose your language</h2>
+    <div class="lang-grid" id="langGrid"></div>
+    <label class="name-label">आपका नाम · Your name
+      <input id="nameInput" placeholder="e.g. Meena" autocomplete="off" />
+    </label>
+    <button id="startBtn" class="primary">शुरू करें · Start</button>
+  </section>
+
+  <main id="main" class="hidden">
+    <div id="chat" class="chat" aria-live="polite"></div>
+
+    <div class="quick">
+      <button class="chip" data-say="visit">📝 <span data-k="visitBtn">Visit likho</span></button>
+      <button class="chip" data-say="scheme">📋 <span data-k="schemeBtn">Yojana samjhao</span></button>
+      <button class="chip" id="docBtn">📄 <span data-k="docBtn">Kagaz padho</span></button>
+    </div>
+
+    <div id="docPanel" class="card doc hidden">
+      <label class="upload">📷 Take or upload a photo
+        <input type="file" id="photoInput" accept="image/*" capture="environment" />
+      </label>
+      <p class="muted">or try a sample circular:</p>
+      <div id="sampleList" class="samples"></div>
+    </div>
+
+    <div class="controls">
+      <form id="typeForm" class="type-form">
+        <input id="typeInput" placeholder="Type or dictate here" autocomplete="off" />
+        <button type="submit" class="chip">Send</button>
+      </form>
+      <button id="micBtn" class="mic" aria-label="Tap to speak">
+        <span class="mic-icon">🎤</span>
+      </button>
+      <p id="micHint" class="hint">Tap to speak</p>
+    </div>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

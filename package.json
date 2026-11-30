@@ -1,0 +1,10 @@
+{
+  "name": "asha-saathi",
+  "version": "1.0.0",
+  "description": "Voice-first companion for India's ASHA health workers (hackathon prototype)",
+  "main": "src/server.js",
+  "scripts": { "start": "node src/server.js" },
+  "engines": { "node": ">=18" },
+  "license": "MIT",
+  "dependencies": { "express": "^4.21.2" }
+}

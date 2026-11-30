@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ASHA Saathi · Supervisor</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo">◉</span>
+      <div>
+        <h1>Supervisor (ANM) inbox</h1>
+        <p class="tag">Only questions ASHA Saathi could not answer, plus danger alerts</p>
+      </div>
+    </div>
+    <a class="chip ghost" href="/">Worker app</a>
+  </header>
+
+  <div class="card">
+    <strong id="counts">Loading…</strong>
+    <p class="muted">Your reply is spoken to the worker on her phone, in her language setting. Refreshes every 5 seconds.</p>
+  </div>
+  <div id="list" class="sup-list"></div>
+
+  <h2 style="padding: 0 16px; font-size: 16px;">Visits logged by voice</h2>
+  <table class="visits">
+    <thead><tr><th>Worker</th><th>Patient</th><th>Type</th><th>Observations</th><th>Needs</th><th>Follow-up</th></tr></thead>
+    <tbody id="visits"></tbody>
+  </table>
+
+  <script src="/supervisor.js"></script>
+</body>
+</html>

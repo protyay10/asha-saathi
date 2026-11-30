@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ASHA Saathi · Live demo</title>
+<style>
+:root {
+  --bg: #fbf7f2;
+  --ink: #2a2320;
+  --muted: #7a6f68;
+  --brand: #c2410c;
+  --brand-soft: #fde7d6;
+  --ok: #15803d;
+  --danger: #b91c1c;
+  --danger-soft: #fde2e2;
+  --card: #ffffff;
+  --line: #eadfd5;
+  font-family: "Noto Sans", "Noto Sans Devanagari", "Noto Sans Bengali", "Noto Sans Tamil", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); max-width: 560px; margin-inline: auto; min-height: 100vh; display: flex; flex-direction: column; }
+.hidden { display: none !important; }
+
+.top { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--line); background: var(--card); position: sticky; top: 0; z-index: 2; }
+.brand { display: flex; gap: 10px; align-items: center; }
+.logo { color: var(--brand); font-size: 28px; }
+h1 { font-size: 18px; margin: 0; }
+.tag { margin: 0; font-size: 12px; color: var(--muted); }
+.top-right { display: flex; gap: 6px; }
+
+.banner { font-size: 12px; padding: 6px 16px; background: var(--brand-soft); color: #7c2d12; }
+.banner.on { background: #dcfce7; color: #14532d; }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin: 12px 16px; }
+.setup h2 { font-size: 17px; margin-top: 0; }
+.lang-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.lang-grid button { font-size: 22px; padding: 18px 8px; border-radius: 14px; border: 2px solid var(--line); background: #fff; cursor: pointer; }
+.lang-grid button.sel { border-color: var(--brand); background: var(--brand-soft); }
+.name-label { display: block; font-size: 14px; color: var(--muted); margin-bottom: 14px; }
+.name-label input, .type-form input { font-family: inherit; width: 100%; font-size: 16px; padding: 12px; border-radius: 12px; border: 1px solid var(--line); margin-top: 6px; }
+
+button.primary { width: 100%; font-size: 18px; padding: 14px; border: 0; border-radius: 14px; background: var(--brand); color: #fff; cursor: pointer; }
+.chip { white-space: nowrap; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 8px 12px; font-size: 14px; cursor: pointer; color: var(--ink); text-decoration: none; }
+.chip.ghost { background: transparent; }
+
+main { flex: 1; display: flex; flex-direction: column; }
+.chat { flex: 1; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+.msg { max-width: 86%; padding: 10px 14px; border-radius: 16px; font-size: 16px; line-height: 1.45; }
+.msg.me { align-self: flex-end; background: var(--brand); color: #fff; border-bottom-right-radius: 4px; }
+.msg.bot { align-self: flex-start; background: var(--card); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+.msg.bot.danger { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); font-weight: 600; }
+.msg.bot.sup { background: #e0f2fe; border-color: #7dd3fc; }
+.msg .play { margin-left: 6px; border: 0; background: none; cursor: pointer; font-size: 16px; }
+.msg .meta { display: block; font-size: 11px; opacity: .7; margin-top: 4px; }
+
+.quick { display: flex; gap: 8px; padding: 0 16px; flex-wrap: wrap; }
+.doc .upload { display: block; padding: 14px; border: 2px dashed var(--line); border-radius: 12px; text-align: center; cursor: pointer; }
+.doc .upload input { display: none; }
+.samples { display: flex; flex-direction: column; gap: 6px; }
+.muted { color: var(--muted); font-size: 13px; }
+
+.controls { position: sticky; bottom: 0; background: linear-gradient(transparent, var(--bg) 30%); padding: 16px; text-align: center; }
+.type-form { display: flex; gap: 6px; margin-bottom: 12px; }
+.type-form input { margin-top: 0; }
+.mic { width: 92px; height: 92px; border-radius: 50%; border: 0; background: var(--brand); color: #fff; font-size: 36px; cursor: pointer; box-shadow: 0 6px 20px rgba(194, 65, 12, .35); }
+.mic.listening { background: var(--danger); animation: pulse 1.2s infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(185, 28, 28, .5); } 100% { box-shadow: 0 0 0 22px rgba(185, 28, 28, 0); } }
+.hint { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+
+/* Supervisor page */
+.sup-list { display: flex; flex-direction: column; gap: 10px; padding: 0 16px 24px; }
+.sup-item { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+.sup-item.danger { border-color: var(--danger); background: #fff7f7; }
+.sup-item h3 { margin: 0 0 6px; font-size: 15px; }
+.sup-item .q { margin: 4px 0; }
+.sup-item textarea { font-family: inherit; width: 100%; min-height: 60px; border-radius: 10px; border: 1px solid var(--line); padding: 8px; font-size: 15px; }
+.badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--brand-soft); color: #7c2d12; margin-left: 6px; }
+.badge.danger { background: var(--danger); color: #fff; }
+.badge.done { background: #dcfce7; color: #14532d; }
+table.visits { width: calc(100% - 32px); margin: 0 16px 24px; border-collapse: collapse; font-size: 13px; background: var(--card); }
+table.visits th, table.visits td { border: 1px solid var(--line); padding: 6px; text-align: left; vertical-align: top; }
+
+.msg.note { align-self: center; max-width: 94%; background: #fff8e6; border: 1px dashed #e8c17a; color: #6b4e16; font-size: 13px; }
+
+.demo-note { font-size: 12px; padding: 6px 16px; background: #eef6f5; color: #134e4a; }
+</style>
+</head>
+<body>
+<div class="demo-note">Live demo · sample data only · best in Chrome for voice</div>
+<div id="workerView">
+  <header class="top">
+    <div class="brand">
+      <span class="logo">◉</span>
+      <div>
+        <h1>ASHA Saathi</h1>
+        <p class="tag">Voice companion for ASHA workers</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <button id="langBtn" class="chip" title="Change language">हिन्दी</button>
+      <button class="chip ghost" onclick="__showView('sup')">Supervisor →</button>
+    </div>
+  </header>
+
+  <div id="aiBanner" class="banner"></div>
+
+  <!-- First-time setup: pick language and name -->
+  <section id="setup" class="card setup hidden">
+    <h2>अपनी भाषा चुनिए · Choose your language</h2>
+    <div class="lang-grid" id="langGrid"></div>
+    <label class="name-label">आपका नाम · Your name
+      <input id="nameInput" placeholder="e.g. Meena" autocomplete="off" />
+    </label>
+    <button id="startBtn" class="primary">शुरू करें · Start</button>
+  </section>
+
+  <main id="main" class="hidden">
+    <div id="chat" class="chat" aria-live="polite"></div>
+
+    <div class="quick">
+      <button class="chip" data-say="visit">📝 <span data-k="visitBtn">Visit likho</span></button>
+      <button class="chip" data-say="scheme">📋 <span data-k="schemeBtn">Yojana samjhao</span></button>
+      <button class="chip" id="docBtn">📄 <span data-k="docBtn">Kagaz padho</span></button>
+    </div>
+
+    <div id="docPanel" class="card doc hidden">
+      <label class="upload">📷 Take or upload a photo
+        <input type="file" id="photoInput" accept="image/*" capture="environment" />
+      </label>
+      <p class="muted">or try a sample circular:</p>
+      <div id="sampleList" class="samples"></div>
+    </div>
+
+    <div class="controls">
+      <form id="typeForm" class="type-form">
+        <input id="typeInput" placeholder="Type or dictate here" autocomplete="off" />
+        <button type="submit" class="chip">Send</button>
+      </form>
+      <button id="micBtn" class="mic" aria-label="Tap to speak">
+        <span class="mic-icon">🎤</span>
+      </button>
+      <p id="micHint" class="hint">Tap to speak</p>
+    </div>
+  </main>
+
+  </div>
+<div id="supView" class="hidden">
+  <header class="top">
+    <div class="brand">
+      <span class="logo">◉</span>
+      <div>
+        <h1>Supervisor (ANM) inbox</h1>
+        <p class="tag">Only questions ASHA Saathi could not answer, plus danger alerts</p>
+      </div>
+    </div>
+    <button class="chip ghost" onclick="__showView('worker')">← Worker app</button>
+  </header>
+
+  <div class="card">
+    <strong id="counts">Loading…</strong>
+    <p class="muted">Your reply is spoken to the worker on her phone, in her language setting. Refreshes every 5 seconds.</p>
+  </div>
+  <div id="list" class="sup-list"></div>
+
+  <h2 style="padding: 0 16px; font-size: 16px;">Visits logged by voice</h2>
+  <table class="visits">
+    <thead><tr><th>Worker</th><th>Patient</th><th>Type</th><th>Observations</th><th>Needs</th><th>Follow-up</th></tr></thead>
+    <tbody id="visits"></tbody>
+  </table>
+
+  </div>
+<script>
+window.__showView = v => {
+  document.getElementById('workerView').classList.toggle('hidden', v !== 'worker');
+  document.getElementById('supView').classList.toggle('hidden', v !== 'sup');
+  if (v === 'sup' && window.__supLoad) window.__supLoad();
+  window.scrollTo(0, 0);
+};
+
+(() => {
+  const mods = {}, cache = {}, routes = [];
+  const mem = {};
+  const ls = {
+    get(k) { try { const v = localStorage.getItem(k); return v === null ? mem[k] : v; } catch (e) { return mem[k]; } },
+    set(k, v) { mem[k] = v; try { localStorage.setItem(k, v); } catch (e) { /* storage blocked: memory only */ } }
+  };
+  function makeApp() {
+    const add = method => (pattern, handler) => routes.push({ method, pattern, handler });
+    return { use() {}, get: add('GET'), post: add('POST'), listen(port, cb) { if (cb) cb(); } };
+  }
+  const express = Object.assign(() => makeApp(), { json: () => null, static: () => null });
+  const shims = {
+    express,
+    path: { join: (...a) => a.join('/').replace(/\/+/g, '/'), dirname: p => p.split('/').slice(0, -1).join('/') || '/' },
+    fs: {
+      readFileSync(p) { const v = ls.get('asha.file:' + p); if (v === undefined || v === null) throw new Error('ENOENT'); return v; },
+      writeFileSync(p, data) { ls.set('asha.file:' + p, data); },
+      mkdirSync() {}
+    },
+    crypto: { randomBytes: n => ({ toString: () => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, '0')).join('') }) }
+  };
+  globalThis.process = globalThis.process || { env: {} };
+  globalThis.__dirname = '/app/src';
+  globalThis.__define = (name, fn) => { mods[name] = fn; };
+  globalThis.require = function require(name) {
+    if (shims[name]) return shims[name];
+    const key = name.replace(/^\.\//, '').replace(/\.js$/, '');
+    if (cache[key]) return cache[key].exports;
+    const module = { exports: {} };
+    cache[key] = module;
+    mods[key](module, module.exports, require);
+    return module.exports;
+  };
+  function match(pattern, pathname) {
+    const a = pattern.split('/'), b = pathname.split('/');
+    if (a.length !== b.length) return null;
+    const params = {};
+    for (let i = 0; i < a.length; i++) {
+      if (a[i].startsWith(':')) params[a[i].slice(1)] = decodeURIComponent(b[i]);
+      else if (a[i] !== b[i]) return null;
+    }
+    return params;
+  }
+  const realFetch = globalThis.fetch ? globalThis.fetch.bind(globalThis) : null;
+  globalThis.fetch = async (input, init = {}) => {
+    const url = new URL(typeof input === 'string' ? input : input.url, 'http://local');
+    if (!url.pathname.startsWith('/api/')) return realFetch(input, init);
+    const method = (init.method || 'GET').toUpperCase();
+    if (globalThis.__reloadDb) globalThis.__reloadDb();
+    for (const r of routes) {
+      if (r.method !== method) continue;
+      const params = match(r.pattern, url.pathname);
+      if (!params) continue;
+      return await new Promise(resolve => {
+        let code = 200;
+        const res = {
+          status(c) { code = c; return res; },
+          json(obj) { resolve(new Response(JSON.stringify(obj), { status: code, headers: { 'Content-Type': 'application/json' } })); }
+        };
+        const req = { body: init.body ? JSON.parse(init.body) : {}, query: Object.fromEntries(url.searchParams), params };
+        Promise.resolve(r.handler(req, res)).catch(err => { code = 500; res.json({ error: String(err) }); });
+      });
+    }
+    return new Response(JSON.stringify({ error: 'not found' }), { status: 404 });
+  };
+})();
+
+__define("knowledge", function (module, exports, require) {
+// MOCK knowledge base for the prototype.
+// All content below is SAMPLE data written for this demo. It is NOT an official
+// government circular. In production this would be loaded from official, dated
+// guideline documents uploaded by the health department.
+
+const DOCUMENTS = [
+  {
+    id: 'card-drive',
+    title: {
+      en: 'Health Card Enrolment Drive (SAMPLE circular)',
+      hi: 'हेल्थ कार्ड पंजीकरण अभियान (नमूना सर्कुलर)',
+      bn: 'হেলথ কার্ড নথিভুক্তি অভিযান (নমুনা সার্কুলার)',
+      ta: 'சுகாதார அட்டை பதிவு இயக்கம் (மாதிரி சுற்றறிக்கை)'
+    },
+    text:
+      'SAMPLE CIRCULAR - Health Card Enrolment Drive. All ASHA workers must help eligible families get their health card by 31 December. ' +
+      'Eligible: families listed in the beneficiary list shared by the PHC. Documents: Aadhaar card of each member and ration card. ' +
+      'If the name on Aadhaar and ration card do not match, send the family to the PHC help desk. Report daily enrolment numbers to the ANM every evening.',
+    sections: [
+      {
+        id: 'card-documents',
+        keywords: ['document', 'documents', 'kagaz', 'kaagaz', 'card', 'aadhaar', 'ration', 'दस्तावेज', 'कागज', 'कार्ड', 'आधार', 'राशन',
+          'নথি', 'কাগজ', 'কার্ড', 'আধার', 'ரேஷன்', 'ஆவணம்', 'ஆவணங்கள்', 'அட்டை', 'ஆதார்'],
+        answer: {
+          en: 'For the health card, each family member needs an Aadhaar card, and the family needs its ration card.',
+          hi: 'हेल्थ कार्ड के लिए परिवार के हर सदस्य का आधार कार्ड और परिवार का राशन कार्ड चाहिए।',
+          bn: 'হেলথ কার্ডের জন্য পরিবারের প্রত্যেক সদস্যের আধার কার্ড আর পরিবারের রেশন কার্ড লাগবে।',
+          ta: 'சுகாதார அட்டைக்கு, குடும்பத்தின் ஒவ்வொரு உறுப்பினரின் ஆதார் அட்டையும், குடும்ப ரேஷன் அட்டையும் தேவை.'
+        }
+      },
+      {
+        id: 'card-eligibility',
+        keywords: ['किसका बनेगा', 'किसको मिलेगा', 'किसे मिलेगा', 'kiska banega', 'কে পাবে', 'কারা পাবে', 'யாருக்கு கிடைக்கும்', 'who gets', 'who can get', 'eligible', 'eligibility', 'banega', 'milega', 'kaun', 'list', 'पात्र', 'बनेगा', 'मिलेगा', 'कौन', 'सूची', 'लिस्ट',
+          'যোগ্য', 'পাবে', 'তালিকা', 'தகுதி', 'கிடைக்கும்', 'பட்டியல்'],
+        answer: {
+          en: 'A family is eligible only if its name is in the beneficiary list shared by your PHC. Check the list first.',
+          hi: 'परिवार तभी पात्र है जब उसका नाम PHC की लाभार्थी सूची में हो। पहले सूची में नाम देखिए।',
+          bn: 'পরিবারের নাম PHC-র সুবিধাভোগী তালিকায় থাকলে তবেই তারা যোগ্য। আগে তালিকায় নাম দেখুন।',
+          ta: 'PHC வழங்கிய பயனாளர் பட்டியலில் பெயர் இருந்தால் மட்டுமே குடும்பம் தகுதியானது. முதலில் பட்டியலைப் பாருங்கள்.'
+        }
+      },
+      {
+        id: 'card-mismatch',
+        keywords: ['नाम अलग', 'नाम मेल नहीं', 'नाम गलत', 'naam alag', 'নাম আলাদা', 'নাম মিলছে না', 'নাম মেলে না', 'பெயர் பொருந்தவில்லை', 'பெயர் வேறு', 'does not match', 'not matching', 'name mismatch', 'different name', 'match', 'mismatch', 'galat', 'naam', 'alag', 'गलत', 'नाम', 'अलग', 'मेल', 'ভুল', 'নাম', 'আলাদা', 'பெயர்', 'தவறு', 'வேறு'],
+        answer: {
+          en: 'If the name on the Aadhaar and ration card do not match, send the family to the PHC help desk. Do not fill the form yourself.',
+          hi: 'अगर आधार और राशन कार्ड पर नाम अलग है, तो परिवार को PHC हेल्प डेस्क भेजिए। फॉर्म खुद मत भरिए।',
+          bn: 'আধার আর রেশন কার্ডে নাম না মিললে পরিবারকে PHC হেল্প ডেস্কে পাঠান। নিজে ফর্ম ভরবেন না।',
+          ta: 'ஆதார் மற்றும் ரேஷன் அட்டையில் பெயர் பொருந்தவில்லை என்றால், குடும்பத்தை PHC உதவி மையத்திற்கு அனுப்புங்கள்.'
+        }
+      },
+      {
+        id: 'card-deadline',
+        keywords: ['deadline', 'last date', 'kab tak', 'tarikh', 'report', 'कब तक', 'तारीख', 'आखिरी', 'रिपोर्ट', 'কবে', 'শেষ তারিখ', 'கடைசி தேதி', 'எப்போது'],
+        answer: {
+          en: 'The drive runs until 31 December. Tell your ANM the number of families enrolled every evening.',
+          hi: 'यह अभियान 31 दिसंबर तक है। हर शाम ANM को बताइए कि कितने परिवारों का पंजीकरण हुआ।',
+          bn: 'এই অভিযান ৩১ ডিসেম্বর পর্যন্ত। প্রতিদিন সন্ধ্যায় ANM-কে নথিভুক্ত পরিবারের সংখ্যা জানান।',
+          ta: 'இந்த இயக்கம் டிசம்பர் 31 வரை. ஒவ்வொரு மாலையும் பதிவான குடும்பங்களின் எண்ணிக்கையை ANM-இடம் சொல்லுங்கள்.'
+        }
+      }
+    ]
+  },
+  {
+    id: 'vaccination',
+    title: {
+      en: 'Child Vaccination Schedule (SAMPLE)',
+      hi: 'बच्चों का टीकाकरण कार्यक्रम (नमूना)',
+      bn: 'শিশুদের টিকাকরণ সূচি (নমুনা)',
+      ta: 'குழந்தை தடுப்பூசி அட்டவணை (மாதிரி)'
+    },
+    text:
+      'SAMPLE - Child vaccination schedule. At birth: BCG, OPV-0, Hepatitis B. At 6, 10 and 14 weeks: OPV, Pentavalent, Rotavirus. ' +
+      'At 9 months: Measles-Rubella first dose. Mobilise families one day before the village health day.',
+    sections: [
+      {
+        id: 'vacc-schedule',
+        keywords: ['tika', 'teeka', 'vaccine', 'vaccination', 'injection', 'टीका', 'टीकाकरण', 'वैक्सीन', 'টিকা', 'தடுப்பூசி'],
+        answer: {
+          en: 'At birth: BCG, polio and Hepatitis B. At 6, 10 and 14 weeks: polio, pentavalent and rotavirus. At 9 months: measles-rubella.',
+          hi: 'जन्म पर: BCG, पोलियो और हेपेटाइटिस B। 6, 10 और 14 हफ्ते पर: पोलियो, पेंटावैलेंट और रोटावायरस। 9 महीने पर: खसरा-रूबेला।',
+          bn: 'জন্মের সময়: BCG, পোলিও আর হেপাটাইটিস B। ৬, ১০ আর ১৪ সপ্তাহে: পোলিও, পেন্টাভ্যালেন্ট আর রোটাভাইরাস। ৯ মাসে: হাম-রুবেলা।',
+          ta: 'பிறந்தவுடன்: BCG, போலியோ, ஹெபடைடிஸ் B. 6, 10, 14 வாரங்களில்: போலியோ, பென்டாவேலண்ட், ரோட்டாவைரஸ். 9 மாதத்தில்: தட்டம்மை-ரூபெல்லா.'
+        }
+      }
+    ]
+  },
+  {
+    id: 'pregnancy',
+    title: {
+      en: 'Pregnancy Care Checklist (SAMPLE)',
+      hi: 'गर्भावस्था देखभाल सूची (नमूना)',
+      bn: 'গর্ভাবস্থা যত্ন তালিকা (নমুনা)',
+      ta: 'கர்ப்பகால பராமரிப்பு பட்டியல் (மாதிரி)'
+    },
+    text:
+      'SAMPLE - Pregnancy care checklist. Register the pregnancy early. Ensure at least 4 check-ups at the health centre. ' +
+      'Iron tablets daily from the fourth month. Danger signs (bleeding, severe headache, swelling, fits, high fever) need immediate referral to the PHC or a 108 ambulance.',
+    sections: [
+      {
+        id: 'preg-checkups',
+        keywords: ['checkup', 'check-up', 'janch', 'pregnant', 'garbh', 'जांच', 'जाँच', 'गर्भ', 'गर्भवती', 'प्रेग्नेंट',
+          'চেকআপ', 'গর্ভবতী', 'পরীক্ষা', 'கர்ப்பிணி', 'பரிசோதனை'],
+        answer: {
+          en: 'Register the pregnancy early and make sure she has at least 4 check-ups at the health centre.',
+          hi: 'गर्भावस्था का पंजीकरण जल्दी कराइए और कम से कम 4 जांच स्वास्थ्य केंद्र पर करवाइए।',
+          bn: 'গর্ভাবস্থা তাড়াতাড়ি নথিভুক্ত করান আর স্বাস্থ্যকেন্দ্রে অন্তত ৪টি চেকআপ করান।',
+          ta: 'கர்ப்பத்தை சீக்கிரம் பதிவு செய்து, சுகாதார நிலையத்தில் குறைந்தது 4 பரிசோதனைகள் செய்யுங்கள்.'
+        }
+      },
+      {
+        id: 'preg-iron',
+        keywords: ['iron', 'goli', 'tablet', 'khoon', 'आयरन', 'गोली', 'खून', 'আয়রন', 'ট্যাবলেট', 'রক্ত', 'இரும்பு', 'மாத்திரை'],
+        answer: {
+          en: 'Iron tablets are given daily from the fourth month of pregnancy, as per the checklist. If tablets have run out, inform your ANM.',
+          hi: 'चेकलिस्ट के अनुसार चौथे महीने से रोज़ आयरन की गोली दी जाती है। गोली खत्म हो गई हो तो ANM को बताइए।',
+          bn: 'তালিকা অনুযায়ী চতুর্থ মাস থেকে রোজ আয়রন ট্যাবলেট দেওয়া হয়। ট্যাবলেট শেষ হলে ANM-কে জানান।',
+          ta: 'பட்டியலின்படி நான்காம் மாதத்திலிருந்து தினமும் இரும்புச் சத்து மாத்திரை கொடுக்கப்படும். தீர்ந்துவிட்டால் ANM-இடம் சொல்லுங்கள்.'
+        }
+      }
+    ]
+  }
+];
+
+// Step-by-step scheme guide (used by "scheme samjhao").
+const SCHEME_GUIDES = [
+  {
+    id: 'card-drive',
+    names: ['card', 'health card', 'ayushman', 'कार्ड', 'आयुष्मान', 'হেলথ কার্ড', 'কার্ড', 'அட்டை', 'ஆயுஷ்மான்'],
+    steps: {
+      en: ['Step 1: Check if the family is in the PHC beneficiary list.', 'Step 2: Collect the Aadhaar card of every member and the ration card.', 'Step 3: Check that names match on both. If not, send them to the PHC help desk.', 'Step 4: Help them enrol and tell your ANM the count every evening. Common mistake: missing Aadhaar of children.'],
+      hi: ['पहला कदम: देखिए परिवार PHC की लाभार्थी सूची में है या नहीं।', 'दूसरा कदम: हर सदस्य का आधार और परिवार का राशन कार्ड लीजिए।', 'तीसरा कदम: दोनों पर नाम मिलाइए। अलग हो तो PHC हेल्प डेस्क भेजिए।', 'चौथा कदम: पंजीकरण कराइए और हर शाम ANM को संख्या बताइए। आम गलती: बच्चों का आधार छूट जाना।'],
+      bn: ['প্রথম ধাপ: পরিবার PHC-র তালিকায় আছে কিনা দেখুন।', 'দ্বিতীয় ধাপ: প্রত্যেকের আধার আর রেশন কার্ড নিন।', 'তৃতীয় ধাপ: দুটোতে নাম মেলান। না মিললে PHC হেল্প ডেস্কে পাঠান।', 'চতুর্থ ধাপ: নথিভুক্ত করান আর প্রতি সন্ধ্যায় ANM-কে সংখ্যা জানান। সাধারণ ভুল: শিশুদের আধার বাদ পড়া।'],
+      ta: ['படி 1: குடும்பம் PHC பட்டியலில் உள்ளதா என்று பாருங்கள்.', 'படி 2: ஒவ்வொருவரின் ஆதார் மற்றும் ரேஷன் அட்டையைப் பெறுங்கள்.', 'படி 3: இரண்டிலும் பெயர் பொருந்துகிறதா பாருங்கள். இல்லையெனில் PHC உதவி மையத்திற்கு அனுப்புங்கள்.', 'படி 4: பதிவு செய்து, ஒவ்வொரு மாலையும் ANM-இடம் எண்ணிக்கையைச் சொல்லுங்கள். பொதுவான தவறு: குழந்தைகளின் ஆதார் விடுபடுவது.']
+    }
+  }
+];
+
+// Very small retrieval: score each section by keyword hits in the question.
+function normalise(s) {
+  return (s || '').toLowerCase().replace(/[?.,!।]/g, ' ');
+}
+
+function searchSections(question) {
+  const q = normalise(question);
+  const results = [];
+  for (const doc of DOCUMENTS) {
+    for (const section of doc.sections) {
+      let score = 0;
+      for (const kw of section.keywords) {
+        if (q.includes(kw.toLowerCase())) score += kw.includes(" ") ? kw.length * 3 : kw.length; // phrases and longer words are more specific
+      }
+      if (score > 0) results.push({ doc, section, score });
+    }
+  }
+  return results.sort((a, b) => b.score - a.score);
+}
+
+function findScheme(text) {
+  const q = normalise(text);
+  return SCHEME_GUIDES.find(g => g.names.some(n => q.includes(n.toLowerCase()))) || null;
+}
+
+module.exports = { DOCUMENTS, SCHEME_GUIDES, searchSections, findScheme };
+
+});
+__define("language", function (module, exports, require) {
+// Phrases the app speaks, intent words it listens for, and danger signs,
+// in Hindi (hi), Bengali (bn), Tamil (ta) and English (en).
+// To add a language: add one entry to each object below.
+
+const LANGS = {
+  hi: { name: 'हिन्दी', speech: 'hi-IN' },
+  bn: { name: 'বাংলা', speech: 'bn-IN' },
+  ta: { name: 'தமிழ்', speech: 'ta-IN' },
+  en: { name: 'English', speech: 'en-IN' }
+};
+
+const PHRASES = {
+  welcome: {
+    hi: 'नमस्ते, मैं आशा साथी हूँ। माइक दबाइए और अपना सवाल पूछिए, या बोलिए "विज़िट लिखो" या "योजना समझाओ"।',
+    bn: 'নমস্কার, আমি আশা সাথী। মাইক টিপে আপনার প্রশ্ন বলুন, অথবা বলুন "ভিজিট লেখো" বা "প্রকল্প বোঝাও"।',
+    ta: 'வணக்கம், நான் ஆஷா சாத்தி. மைக்கை அழுத்தி உங்கள் கேள்வியைக் கேளுங்கள், அல்லது "வருகை எழுது" அல்லது "திட்டம் விளக்கு" என்று சொல்லுங்கள்.',
+    en: 'Hello, I am ASHA Saathi. Tap the mic and ask your question, or say "log visit" or "explain scheme".'
+  },
+  source: {
+    hi: 'यह जानकारी "{title}" से है।', bn: 'এই তথ্য "{title}" থেকে।', ta: 'இந்தத் தகவல் "{title}" இலிருந்து.', en: 'This is from "{title}".'
+  },
+  more: { hi: 'और कुछ पूछना है?', bn: 'আর কিছু জানতে চান?', ta: 'வேறு ஏதாவது கேட்க வேண்டுமா?', en: 'Anything else?' },
+  dontKnow: {
+    hi: 'मुझे इसका पक्का जवाब नहीं पता। मैं आपका सवाल सुपरवाइज़र को भेज रही हूँ।',
+    bn: 'আমি এর নিশ্চিত উত্তর জানি না। আপনার প্রশ্ন সুপারভাইজারকে পাঠাচ্ছি।',
+    ta: 'இதற்கு உறுதியான பதில் எனக்குத் தெரியாது. உங்கள் கேள்வியை மேற்பார்வையாளருக்கு அனுப்புகிறேன்.',
+    en: 'I do not know this for sure. I am sending your question to your supervisor.'
+  },
+  danger: {
+    hi: 'यह खतरे का संकेत हो सकता है। तुरंत PHC ले जाइए या 108 पर कॉल कीजिए। मैंने सुपरवाइज़र को भी बता दिया है।',
+    bn: 'এটা বিপদের লক্ষণ হতে পারে। এখনই PHC-তে নিয়ে যান বা ১০৮-এ ফোন করুন। সুপারভাইজারকেও জানিয়েছি।',
+    ta: 'இது ஆபத்து அறிகுறியாக இருக்கலாம். உடனே PHC-க்கு அழைத்துச் செல்லுங்கள் அல்லது 108-ஐ அழையுங்கள். மேற்பார்வையாளருக்கும் தெரிவித்துவிட்டேன்.',
+    en: 'This may be a danger sign. Take her to the PHC now or call 108. I have also informed your supervisor.'
+  },
+  visitStart: {
+    hi: 'ठीक है। मरीज़ का नाम, क्या देखा और क्या चाहिए, बोलिए।',
+    bn: 'ঠিক আছে। রোগীর নাম, কী দেখলেন আর কী লাগবে, বলুন।',
+    ta: 'சரி. நோயாளியின் பெயர், என்ன பார்த்தீர்கள், என்ன தேவை என்று சொல்லுங்கள்.',
+    en: 'Okay. Tell me the name, what you observed and what is needed.'
+  },
+  visitConfirm: { hi: 'मैंने लिखा: {summary}। क्या यह सही है?', bn: 'আমি লিখেছি: {summary}। এটা কি ঠিক?', ta: 'நான் எழுதியது: {summary}. இது சரியா?', en: 'I wrote: {summary}. Is this correct?' },
+  visitSaved: { hi: 'विज़िट सेव हो गई।', bn: 'ভিজিট সেভ হয়েছে।', ta: 'வருகை சேமிக்கப்பட்டது.', en: 'Visit saved.' },
+  visitRetry: { hi: 'ठीक है, कृपया दोबारा बोलिए।', bn: 'ঠিক আছে, আবার বলুন।', ta: 'சரி, மீண்டும் சொல்லுங்கள்.', en: 'Okay, please say it again.' },
+  schemeList: { hi: 'मैं ये योजनाएँ समझा सकती हूँ: {list}। कौन सी?', bn: 'আমি এই প্রকল্পগুলো বোঝাতে পারি: {list}। কোনটা?', ta: 'நான் விளக்கக்கூடிய திட்டங்கள்: {list}. எது?', en: 'I can explain: {list}. Which one?' },
+  schemeNext: { hi: 'आगे के लिए "आगे" बोलिए।', bn: 'পরের ধাপের জন্য "পরের" বলুন।', ta: 'அடுத்த படிக்கு "அடுத்து" என்று சொல்லுங்கள்.', en: 'Say "next" to continue.' },
+  schemeDone: { hi: 'सभी कदम पूरे हुए।', bn: 'সব ধাপ শেষ।', ta: 'எல்லா படிகளும் முடிந்தன.', en: 'That was the last step.' },
+  docSummaryIntro: { hi: 'इस कागज़ में:', bn: 'এই কাগজে:', ta: 'இந்த ஆவணத்தில்:', en: 'This document says:' },
+  notClear: {
+    hi: 'आवाज़ साफ़ नहीं आई। फोन पास लेकर दोबारा बोलिए।', bn: 'আওয়াজ পরিষ্কার শোনা যায়নি। ফোন কাছে নিয়ে আবার বলুন।',
+    ta: 'குரல் தெளிவாகக் கேட்கவில்லை. போனை அருகில் வைத்து மீண்டும் சொல்லுங்கள்.', en: 'I could not hear clearly. Hold the phone closer and say it again.'
+  },
+  confirmMeaning: { hi: 'क्या आप यह पूछ रही हैं: "{text}"?', bn: 'আপনি কি এটা জিজ্ঞেস করছেন: "{text}"?', ta: 'நீங்கள் கேட்பது இதுவா: "{text}"?', en: 'Are you asking: "{text}"?' },
+  silence: { hi: 'जब तैयार हों, माइक दबाकर बोलिए।', bn: 'তৈরি হলে মাইক টিপে বলুন।', ta: 'தயாரானதும் மைக்கை அழுத்தி பேசுங்கள்.', en: 'When you are ready, tap the mic and speak.' },
+  offline: { hi: 'इंटरनेट नहीं है। इंटरनेट आते ही भेज दिया जाएगा।', bn: 'ইন্টারনেট নেই। ইন্টারনেট এলেই পাঠানো হবে।', ta: 'இணையம் இல்லை. இணையம் வந்ததும் அனுப்பப்படும்.', en: 'No internet. It will be sent as soon as you are back online.' },
+  blurry: { hi: 'फोटो साफ़ नहीं है। रोशनी में सीधी फोटो लीजिए।', bn: 'ছবি পরিষ্কার নয়। আলোতে সোজা করে ছবি তুলুন।', ta: 'புகைப்படம் தெளிவாக இல்லை. வெளிச்சத்தில் நேராக எடுங்கள்.', en: 'The photo is not clear. Take a straight photo in good light.' },
+  supervisorReply: { hi: 'सुपरवाइज़र का जवाब: {reply}', bn: 'সুপারভাইজারের উত্তর: {reply}', ta: 'மேற்பார்வையாளரின் பதில்: {reply}', en: 'Your supervisor replied: {reply}' },
+  keyNotSet: {
+    hi: 'फोटो पढ़ने के लिए AI key सेट नहीं है। अभी नमूना सर्कुलर चुनिए।',
+    bn: 'ছবি পড়ার জন্য AI key সেট করা নেই। এখন নমুনা সার্কুলার বেছে নিন।',
+    ta: 'புகைப்படம் படிக்க AI key அமைக்கப்படவில்லை. இப்போது மாதிரி சுற்றறிக்கையைத் தேர்ந்தெடுங்கள்.',
+    en: 'AI key not set, so photos cannot be read yet. Please pick a sample circular instead.'
+  }
+};
+
+// Words that switch the app into a mode.
+const INTENTS = {
+  visit: ['visit', 'विज़िट', 'विजिट', 'ভিজিট', 'வருகை', 'विज़िट लिखो'],
+  scheme: ['scheme', 'yojana', 'योजना', 'स्कीम', 'প্রকল্প', 'স্কিম', 'যোজনা', 'திட்டம்', 'ஸ்கீம்'],
+  next: ['next', 'aage', 'आगे', 'পরের', 'அடுத்து', 'அடுத்தது'],
+  yes: ['yes', 'haan', 'han', 'हाँ', 'हां', 'हा', 'सही', 'হ্যাঁ', 'হাঁ', 'ঠিক', 'ஆம்', 'ஆமாம்', 'சரி'],
+  no: ['no', 'nahi', 'नहीं', 'नही', 'না', 'இல்லை']
+};
+
+// Danger signs from a fixed list. Any match triggers an urgent referral message.
+const DANGER_SIGNS = [
+  'bleeding', 'convulsion', 'fits', 'unconscious', 'high fever', 'not breathing', 'breathing problem',
+  'खून बह', 'रक्तस्राव', 'ब्लीडिंग', 'दौरा', 'दौरे', 'झटके', 'बेहोश', 'तेज बुखार', 'तेज़ बुखार', 'सांस नहीं', 'साँस नहीं',
+  'রক্তপাত', 'রক্ত পড়', 'খিঁচুনি', 'অজ্ঞান', 'জোর জ্বর', 'শ্বাস নিতে',
+  'இரத்தப்போக்கு', 'ரத்தப்போக்கு', 'வலிப்பு', 'மயக்கம்', 'அதிக காய்ச்சல்', 'மூச்சு'
+];
+
+function t(key, lang, vars = {}) {
+  const set = PHRASES[key] || {};
+  let s = set[lang] || set.en || key;
+  for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, v);
+  return s;
+}
+
+function hasAny(text, words) {
+  const q = (text || '').toLowerCase();
+  return words.some(w => q.includes(w.toLowerCase()));
+}
+
+// Match whole words only (so "han" does not match inside "khana").
+function hasWord(text, words) {
+  const tokens = (text || '').toLowerCase().replace(/[?.,!।]/g, ' ').split(/\s+/).filter(Boolean);
+  return words.some(w => tokens.includes(w.toLowerCase()));
+}
+
+function detectIntent(text) {
+  if (hasAny(text, INTENTS.visit)) return 'visit';
+  if (hasAny(text, INTENTS.scheme)) return 'scheme';
+  if (hasWord(text, INTENTS.next)) return 'next';
+  return 'ask';
+}
+
+function findDangerSigns(text) {
+  const q = (text || '').toLowerCase();
+  return DANGER_SIGNS.filter(w => q.includes(w.toLowerCase()));
+}
+
+module.exports = { LANGS, PHRASES, INTENTS, t, hasAny, hasWord, detectIntent, findDangerSigns };
+
+});
+__define("llm", function (module, exports, require) {
+// Optional AI layer. Works with any OpenAI-compatible API (OpenAI, Gemini's
+// OpenAI endpoint, Groq, OpenRouter, etc.). If no key is set, every caller
+// falls back to the built-in rule-based logic, so the app always starts.
+
+const API_KEY = process.env.LLM_API_KEY || '';
+const BASE_URL = (process.env.LLM_BASE_URL || 'https://api.openai.com/v1').replace(/\/$/, '');
+const MODEL = process.env.LLM_MODEL || 'gpt-4o-mini';
+const TIMEOUT_MS = 20000;
+
+function isConfigured() {
+  return API_KEY.trim().length > 0 && !API_KEY.startsWith('your-');
+}
+
+async function chat(messages, { json = false } = {}) {
+  if (!isConfigured()) return null;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  try {
+    const body = { model: MODEL, messages, temperature: 0.2 };
+    if (json) body.response_format = { type: 'json_object' };
+    const res = await fetch(`${BASE_URL}/chat/completions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${API_KEY}` },
+      body: JSON.stringify(body),
+      signal: controller.signal
+    });
+    if (!res.ok) {
+      console.warn('[llm] request failed with status', res.status);
+      return null;
+    }
+    const data = await res.json();
+    return data.choices?.[0]?.message?.content?.trim() || null;
+  } catch (err) {
+    console.warn('[llm] error:', err.message);
+    return null; // caller falls back to rules
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// Read text from a photo (data URL) using a vision-capable model.
+async function readImage(dataUrl) {
+  return chat([
+    { role: 'system', content: 'Extract all readable text from this document photo. If it is unreadable or blurry, reply exactly: UNREADABLE' },
+    { role: 'user', content: [{ type: 'image_url', image_url: { url: dataUrl } }] }
+  ]);
+}
+
+module.exports = { isConfigured, chat, readImage, MODEL };
+
+});
+__define("visit", function (module, exports, require) {
+// Turns a spoken visit description into a structured register entry.
+// Works without any AI key using simple rules; uses the LLM when a key is set.
+const llm = require('./llm');
+
+const NUMBER_WORDS = {
+  ek: 1, do: 2, teen: 3, char: 4, chaar: 4, paanch: 5, panch: 5, chhe: 6, chhah: 6, saat: 7, aath: 8, nau: 9,
+  'एक': 1, 'दो': 2, 'तीन': 3, 'चार': 4, 'पांच': 5, 'पाँच': 5, 'छह': 6, 'छः': 6, 'सात': 7, 'आठ': 8, 'नौ': 9,
+  'এক': 1, 'দুই': 2, 'তিন': 3, 'চার': 4, 'পাঁচ': 5, 'ছয়': 6, 'সাত': 7, 'আট': 8, 'নয়': 9,
+  'ஒன்று': 1, 'இரண்டு': 2, 'மூன்று': 3, 'நான்கு': 4, 'ஐந்து': 5, 'ஆறு': 6, 'ஏழு': 7, 'எட்டு': 8, 'ஒன்பது': 9,
+  one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9
+};
+const MONTH_WORDS = ['mahine', 'mahina', 'month', 'months', 'महीने', 'महीना', 'মাস', 'மாதம்', 'மாத'];
+const PREGNANT_WORDS = ['pregnant', 'garbhvati', 'गर्भवती', 'प्रेग्नेंट', 'गर्भ', 'গর্ভবতী', 'கர்ப்பிணி', 'கர்ப்ப'];
+const CHILD_WORDS = ['baby', 'bachcha', 'baccha', 'child', 'बच्चा', 'बच्चे', 'शिशु', 'বাচ্চা', 'শিশু', 'குழந்தை'];
+const MEDICINE_WORDS = ['iron', 'goli', 'tablet', 'ors', 'zinc', 'calcium', 'आयरन', 'गोली', 'दवा', 'कैल्शियम', 'আয়রন', 'ট্যাবলেট', 'ওষুধ', 'மாத்திரை', 'இரும்பு', 'மருந்து'];
+const NEED_WORDS = ['khatam', 'chahiye', 'nahi hai', 'खत्म', 'ख़त्म', 'चाहिए', 'নেই', 'শেষ', 'লাগবে', 'தீர்ந்து', 'வேண்டும்', 'இல்லை', 'finished', 'needed', 'out of'];
+
+function tokens(text) {
+  return text.replace(/[,.।!?]/g, ' , ').split(/\s+/).filter(Boolean);
+}
+
+function findMonth(words) {
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i].toLowerCase();
+    if (MONTH_WORDS.some(m => w.startsWith(m)) && i > 0) {
+      const prev = words[i - 1].toLowerCase();
+      if (/^\d+$/.test(prev)) return Number(prev);
+      if (NUMBER_WORDS[prev]) return NUMBER_WORDS[prev];
+    }
+  }
+  return null;
+}
+
+// Speech recognition often returns no punctuation. Split the sentence into
+// pieces: the pregnancy phrase, each "medicine ... finished" phrase, and the rest.
+function splitWithoutCommas(words) {
+  const pieces = [];
+  let current = [];
+  const flush = () => { if (current.length) pieces.push(current.join(' ')); current = []; };
+  for (const w of words) {
+    const lw = w.toLowerCase();
+    const startsMedicine = MEDICINE_WORDS.some(m => lw.startsWith(m));
+    const pieceHasMedicine = current.some(c => MEDICINE_WORDS.some(m => c.toLowerCase().startsWith(m)));
+    if (startsMedicine && !pieceHasMedicine) flush();
+    current.push(w);
+    const endsPiece = PREGNANT_WORDS.some(p => lw.startsWith(p)) || NEED_WORDS.some(n => !n.includes(' ') && lw.startsWith(n));
+    if (endsPiece) flush();
+  }
+  flush();
+  return pieces;
+}
+
+function ruleBasedExtract(text) {
+  const words = tokens(text);
+  const lower = text.toLowerCase();
+  // Name = words before the first comma (how most workers start: "Sunita Devi, ...").
+  const commaIdx = words.indexOf(',');
+  const name = commaIdx > 0 && commaIdx <= 4 ? words.slice(0, commaIdx).join(' ') : words.slice(0, 2).join(' ');
+  const isPregnant = PREGNANT_WORDS.some(w => lower.includes(w));
+  const isChild = CHILD_WORDS.some(w => lower.includes(w));
+  const visitType = isPregnant ? 'Pregnancy (ANC) visit' : isChild ? 'Child visit' : 'General visit';
+  let parts = text.split(/[,।]/).map(s => s.trim()).filter(Boolean).slice(1);
+  if (!parts.length) parts = splitWithoutCommas(words.slice(2));
+  const medicinesNeeded = parts.filter(p => MEDICINE_WORDS.some(m => p.toLowerCase().includes(m)) && NEED_WORDS.some(n => p.toLowerCase().includes(n)));
+  const observations = parts.filter(p => !medicinesNeeded.includes(p) && !PREGNANT_WORDS.some(w => p.toLowerCase().includes(w) && p.split(/\s+/).length <= 4));
+  const followUp = new Date(Date.now() + (isPregnant ? 14 : 7) * 86400000).toISOString().slice(0, 10);
+  return {
+    name,
+    visitType,
+    pregnancyMonth: isPregnant ? findMonth(words) : null,
+    observations,
+    medicinesNeeded,
+    followUpDate: followUp
+  };
+}
+
+async function extractVisit(text, lang) {
+  if (llm.isConfigured()) {
+    const system =
+      'You convert an ASHA health worker\'s spoken visit note into JSON with keys: name (string), visitType (string), ' +
+      'pregnancyMonth (number or null), observations (array of short strings in the original language), ' +
+      'medicinesNeeded (array of strings), followUpDate (YYYY-MM-DD, 14 days from today for pregnancy, else 7). ' +
+      `Today is ${new Date().toISOString().slice(0, 10)}. Never add facts that were not said. Reply with JSON only.`;
+    const out = await llm.chat([{ role: 'system', content: system }, { role: 'user', content: text }], { json: true });
+    if (out) {
+      try { return { ...ruleBasedExtract(text), ...JSON.parse(out), source: 'ai' }; } catch (e) { /* fall back below */ }
+    }
+  }
+  return { ...ruleBasedExtract(text), source: 'rules' };
+}
+
+function summarise(entry) {
+  const bits = [entry.name, entry.visitType];
+  if (entry.pregnancyMonth) bits.push(`month ${entry.pregnancyMonth}`);
+  if (entry.observations.length) bits.push(entry.observations.join(', '));
+  if (entry.medicinesNeeded.length) bits.push('needs: ' + entry.medicinesNeeded.join(', '));
+  bits.push('follow-up ' + entry.followUpDate);
+  return bits.join('; ');
+}
+
+module.exports = { extractVisit, ruleBasedExtract, summarise };
+
+});
+__define("server", function (module, exports, require) {
+// ASHA Saathi - voice-first companion for ASHA workers (prototype).
+const express = require('express');
+const path = require('path');
+const fs = require('fs');
+const crypto = require('crypto');
+const llm = require('./llm');
+const kb = require('./knowledge');
+const lang = require('./language');
+const visit = require('./visit');
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+const DATA_FILE = path.join(__dirname, '..', 'data', 'db.json');
+
+app.use(express.json({ limit: '8mb' }));
+app.use(express.static(path.join(__dirname, '..', 'public')));
+
+// ---------- tiny JSON storage (mock data only) ----------
+let db = { escalations: [], visits: [] };
+try { db = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')); } catch (e) { /* first run */ }
+function save() {
+  try {
+    fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
+    fs.writeFileSync(DATA_FILE, JSON.stringify(db, null, 2));
+  } catch (e) { console.warn('[db] could not save:', e.message); }
+}
+
+// Conversation state per phone/browser session.
+const sessions = new Map();
+function getSession(id) {
+  if (!sessions.has(id)) sessions.set(id, { mode: 'idle', docContext: null, pendingVisit: null, scheme: null, step: 0 });
+  return sessions.get(id);
+}
+
+const id = () => crypto.randomBytes(4).toString('hex');
+const LANG_NAMES = { hi: 'Hindi', bn: 'Bengali', ta: 'Tamil', en: 'English' };
+
+// ---------- helpers ----------
+async function escalate({ sessionId, workerName, language, question, type }) {
+  let summary = question;
+  if (llm.isConfigured()) {
+    const s = await llm.chat([
+      { role: 'system', content: 'Summarise this ASHA worker question for her supervisor in one short English sentence.' },
+      { role: 'user', content: question }
+    ]);
+    if (s) summary = s;
+  }
+  const item = { id: id(), sessionId, workerName: workerName || 'ASHA worker', lang: language, question, summary, type,
+    createdAt: new Date().toISOString(), reply: null, repliedAt: null, delivered: false };
+  db.escalations.unshift(item);
+  save();
+  return item;
+}
+
+async function answerQuestion(session, text, l) {
+  const hits = kb.searchSections(text).slice(0, 3);
+
+  if (llm.isConfigured()) {
+    const context = [
+      session.docContext ? `DOCUMENT THE WORKER IS HOLDING:\n${session.docContext}` : '',
+      ...kb.DOCUMENTS.map(d => `GUIDELINE "${d.title.en}":\n${d.text}`)
+    ].filter(Boolean).join('\n\n');
+    const system =
+      `You are ASHA Saathi, helping an ASHA health worker in India. Answer ONLY from the context below. ` +
+      `Reply in ${LANG_NAMES[l]} in at most 3 short, simple sentences, the way she speaks. ` +
+      `Never diagnose and never suggest medicines or doses. If the answer is not in the context, reply exactly NOT_FOUND.\n\n${context}`;
+    const out = await llm.chat([{ role: 'system', content: system }, { role: 'user', content: text }]);
+    if (out && !out.includes('NOT_FOUND')) {
+      const title = hits[0] ? hits[0].doc.title[l] : (session.docContext ? 'document' : kb.DOCUMENTS[0].title[l]);
+      return { found: true, text: out, source: title };
+    }
+    if (out) return { found: false };
+    // AI call failed: fall through to rules
+  }
+
+  if (hits.length) {
+    const best = hits[0];
+    return { found: true, text: best.section.answer[l] || best.section.answer.en, source: best.doc.title[l] };
+  }
+  return { found: false };
+}
+
+function sampleSummary(doc, l) {
+  return doc.sections.slice(0, 3).map((s, i) => `${i + 1}. ${s.answer[l] || s.answer.en}`).join(' ');
+}
+
+// ---------- API ----------
+app.get('/api/status', (req, res) => {
+  res.json({
+    aiConfigured: llm.isConfigured(),
+    model: llm.isConfigured() ? llm.MODEL : null,
+    languages: lang.LANGS,
+    phrases: lang.PHRASES,
+    samples: kb.DOCUMENTS.map(d => ({ id: d.id, title: d.title }))
+  });
+});
+
+// Main voice conversation endpoint: one spoken sentence in, one spoken reply out.
+app.post('/api/talk', async (req, res) => {
+  const { sessionId, workerName, text } = req.body || {};
+  const l = lang.LANGS[req.body.lang] ? req.body.lang : 'hi';
+  if (!sessionId || !text || !text.trim()) return res.status(400).json({ error: 'sessionId and text are required' });
+  const s = getSession(sessionId);
+  const out = { reply: '', mode: s.mode, danger: false, escalated: false, data: null };
+
+  // 1. Danger signs always come first.
+  const danger = lang.findDangerSigns(text);
+  if (danger.length) {
+    out.danger = true;
+    out.escalated = true;
+    await escalate({ sessionId, workerName, language: l, question: text, type: 'danger' });
+    out.reply = lang.t('danger', l) + ' ';
+  }
+
+  const intent = lang.detectIntent(text);
+
+  // 2. Continue whatever flow she is in.
+  if (s.mode === 'visit-narrate') {
+    s.pendingVisit = await visit.extractVisit(text, l);
+    s.pendingVisit.raw = text;
+    s.mode = 'visit-confirm';
+    out.reply += lang.t('visitConfirm', l, { summary: visit.summarise(s.pendingVisit) });
+    out.data = s.pendingVisit;
+  } else if (s.mode === 'visit-confirm') {
+    if (lang.hasWord(text, lang.INTENTS.yes)) {
+      const entry = { id: id(), workerName, sessionId, ...s.pendingVisit, savedAt: new Date().toISOString() };
+      db.visits.unshift(entry);
+      save();
+      s.mode = 'idle';
+      s.pendingVisit = null;
+      out.reply += lang.t('visitSaved', l) + ' ' + lang.t('more', l);
+      out.data = entry;
+    } else if (lang.hasWord(text, lang.INTENTS.no)) {
+      s.mode = 'visit-narrate';
+      out.reply += lang.t('visitRetry', l);
+    } else {
+      // Treat anything else as a corrected narration.
+      s.pendingVisit = await visit.extractVisit(text, l);
+      s.pendingVisit.raw = text;
+      out.reply += lang.t('visitConfirm', l, { summary: visit.summarise(s.pendingVisit) });
+      out.data = s.pendingVisit;
+    }
+  } else if (s.mode === 'scheme-pick' || (intent === 'scheme' && s.mode !== 'scheme-steps')) {
+    const guide = kb.findScheme(text);
+    if (guide) {
+      s.scheme = guide.id;
+      s.step = 0;
+      s.mode = 'scheme-steps';
+      out.reply += guide.steps[l][0] + ' ' + lang.t('schemeNext', l);
+    } else {
+      s.mode = 'scheme-pick';
+      const list = kb.DOCUMENTS.filter(d => kb.SCHEME_GUIDES.some(g => g.id === d.id)).map(d => d.title[l]).join(', ');
+      out.reply += lang.t('schemeList', l, { list });
+    }
+  } else if (s.mode === 'scheme-steps' && intent === 'next') {
+    const guide = kb.SCHEME_GUIDES.find(g => g.id === s.scheme);
+    s.step += 1;
+    if (s.step < guide.steps[l].length) {
+      out.reply += guide.steps[l][s.step] + (s.step < guide.steps[l].length - 1 ? ' ' + lang.t('schemeNext', l) : '');
+    } else {
+      s.mode = 'idle';
+      out.reply += lang.t('schemeDone', l) + ' ' + lang.t('more', l);
+    }
+  } else if (intent === 'visit') {
+    // "Visit likho, Sunita Devi, ..." in one breath: extract straight away.
+    const rest = text
+      .replace(/^.*?(log visit|visit|विज़िट|विजिट|ভিজিট|வருகை)\s*(likho|karo|लिखो|करो|লেখো|লিখুন|எழுது)?\s*[,।]?/i, '')
+      .trim();
+    if (rest.split(/\s+/).length >= 3) {
+      s.pendingVisit = await visit.extractVisit(rest, l);
+      s.pendingVisit.raw = rest;
+      s.mode = 'visit-confirm';
+      out.reply += lang.t('visitConfirm', l, { summary: visit.summarise(s.pendingVisit) });
+      out.data = s.pendingVisit;
+    } else {
+      s.mode = 'visit-narrate';
+      out.reply += lang.t('visitStart', l);
+    }
+  } else if (!out.danger) {
+    // 3. A normal question.
+    if (s.mode === 'scheme-steps') s.mode = 'idle';
+    const ans = await answerQuestion(s, text, l);
+    if (ans.found) {
+      out.reply += `${ans.text} ${lang.t('source', l, { title: ans.source })} ${lang.t('more', l)}`;
+      out.source = ans.source;
+    } else {
+      await escalate({ sessionId, workerName, language: l, question: text, type: 'question' });
+      out.escalated = true;
+      out.reply += lang.t('dontKnow', l);
+    }
+  }
+
+  out.mode = s.mode;
+  res.json(out);
+});
+
+// Read a document: either a photo (needs AI key) or one of the sample circulars.
+app.post('/api/read-doc', async (req, res) => {
+  const { sessionId, image, sampleId } = req.body || {};
+  const l = lang.LANGS[req.body.lang] ? req.body.lang : 'hi';
+  if (!sessionId) return res.status(400).json({ error: 'sessionId is required' });
+  const s = getSession(sessionId);
+
+  let text = null;
+  let sampleDoc = null;
+  if (sampleId) {
+    sampleDoc = kb.DOCUMENTS.find(d => d.id === sampleId);
+    if (!sampleDoc) return res.status(404).json({ error: 'sample not found' });
+    text = sampleDoc.text;
+  } else if (image) {
+    if (!llm.isConfigured()) return res.json({ keyNotSet: true, reply: lang.t('keyNotSet', l) });
+    text = await llm.readImage(image);
+    if (!text || text.includes('UNREADABLE')) return res.json({ blurry: true, reply: lang.t('blurry', l) });
+  } else {
+    return res.status(400).json({ error: 'image or sampleId is required' });
+  }
+
+  s.docContext = text;
+  let summary = null;
+  if (llm.isConfigured()) {
+    summary = await llm.chat([
+      { role: 'system', content: `Explain this document to an ASHA worker in ${LANG_NAMES[l]} in exactly 3 short numbered points: 1) what it is, 2) what she must do, 3) by when. Simple words only. Never give medical advice beyond the document.` },
+      { role: 'user', content: text }
+    ]);
+  }
+  if (!summary && sampleDoc) summary = sampleSummary(sampleDoc, l);
+  if (!summary) summary = text.slice(0, 300);
+  res.json({ reply: `${lang.t('docSummaryIntro', l)} ${summary} ${lang.t('more', l)}`, title: sampleDoc ? sampleDoc.title[l] : null });
+});
+
+// Supervisor replies waiting for this worker (polled by the phone).
+app.get('/api/messages', (req, res) => {
+  const { sessionId } = req.query;
+  const ready = db.escalations.filter(e => e.sessionId === sessionId && e.reply && !e.delivered);
+  ready.forEach(e => { e.delivered = true; });
+  if (ready.length) save();
+  res.json(ready.map(e => ({ id: e.id, question: e.question, reply: e.reply, lang: e.lang })));
+});
+
+app.get('/api/escalations', (req, res) => res.json(db.escalations));
+app.get('/api/visits', (req, res) => res.json(db.visits));
+
+app.post('/api/escalations/:id/reply', (req, res) => {
+  const item = db.escalations.find(e => e.id === req.params.id);
+  if (!item) return res.status(404).json({ error: 'not found' });
+  const reply = (req.body.reply || '').trim();
+  if (!reply) return res.status(400).json({ error: 'reply is required' });
+  item.reply = reply;
+  item.repliedAt = new Date().toISOString();
+  item.delivered = false;
+  save();
+  res.json(item);
+});
+
+app.listen(PORT, () => {
+  console.log(`ASHA Saathi running on http://localhost:${PORT}`);
+  console.log(llm.isConfigured() ? `AI enabled (${llm.MODEL})` : 'AI key not set - running with built-in rules and sample guidelines');
+});
+
+globalThis.__reloadDb = () => { try { db = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')); } catch (e) { /* empty */ } };
+
+});
+require('./server');
+</script>
+<script>
+// ASHA Saathi - phone screen logic.
+// Speech in: browser Web Speech API (free, no key). Speech out: browser speechSynthesis.
+(() => {
+  const $ = sel => document.querySelector(sel);
+  const store = {
+    get(k, d) { try { return JSON.parse(localStorage.getItem('asha.' + k)) ?? d; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem('asha.' + k, JSON.stringify(v)); } catch (e) { /* storage blocked */ } }
+  };
+
+  const UI = {
+    hi: { visitBtn: 'विज़िट लिखो', schemeBtn: 'योजना समझाओ', docBtn: 'कागज़ पढ़ो', tap: 'बोलने के लिए दबाइए', listening: 'सुन रही हूँ…', thinking: 'सोच रही हूँ…', visitSay: 'विज़िट लिखो', schemeSay: 'योजना समझाओ' },
+    bn: { visitBtn: 'ভিজিট লেখো', schemeBtn: 'প্রকল্প বোঝাও', docBtn: 'কাগজ পড়ো', tap: 'বলতে টিপুন', listening: 'শুনছি…', thinking: 'ভাবছি…', visitSay: 'ভিজিট লেখো', schemeSay: 'প্রকল্প বোঝাও' },
+    ta: { visitBtn: 'வருகை எழுது', schemeBtn: 'திட்டம் விளக்கு', docBtn: 'ஆவணம் படி', tap: 'பேச அழுத்தவும்', listening: 'கேட்கிறேன்…', thinking: 'யோசிக்கிறேன்…', visitSay: 'வருகை எழுது', schemeSay: 'திட்டம் விளக்கு' },
+    en: { visitBtn: 'Log visit', schemeBtn: 'Explain scheme', docBtn: 'Read document', tap: 'Tap to speak', listening: 'Listening…', thinking: 'Thinking…', visitSay: 'log visit', schemeSay: 'explain scheme' }
+  };
+
+  let status = null;               // from /api/status
+  let lang = store.get('lang', null);
+  let name = store.get('name', '');
+  const sessionId = store.get('session', null) || (() => { const s = 'w-' + Math.random().toString(36).slice(2, 10); store.set('session', s); return s; })();
+  let pendingLowConfidence = null; // text we were not sure we heard right
+  const queue = store.get('queue', []); // offline queue
+
+  const phrase = (key, vars = {}) => {
+    let s = (status.phrases[key] || {})[lang] || (status.phrases[key] || {}).en || key;
+    Object.entries(vars).forEach(([k, v]) => { s = s.replace(`{${k}}`, v); });
+    return s;
+  };
+
+  // ---------- speaking ----------
+  // Voices load asynchronously in Chrome, so keep the list fresh.
+  let voices = [];
+  const noVoiceWarned = {};
+  function loadVoices() { if ('speechSynthesis' in window) voices = speechSynthesis.getVoices(); }
+  loadVoices();
+  if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = loadVoices;
+
+  function voiceFor(l) {
+    const code = status.languages[l].speech.toLowerCase();
+    const norm = v => v.lang.replace('_', '-').toLowerCase();
+    return voices.find(v => norm(v) === code) || voices.find(v => norm(v).startsWith(l + '-') || norm(v) === l) || null;
+  }
+
+  function speak(text) {
+    if (!('speechSynthesis' in window) || !text) return;
+    loadVoices();
+    const voice = voiceFor(lang);
+    if (!voice) {
+      // Never let a wrong-language voice read this script; show text instead.
+      if (voices.length && !noVoiceWarned[lang]) {
+        noVoiceWarned[lang] = true;
+        const name = status.languages[lang].name;
+        addMsg(`🔇 This device has no ${name} voice, so replies are shown as text. Android phones with Google speech services usually read ${name} aloud. Listening (mic) still works.`, 'note');
+      }
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.voice = voice;
+    u.lang = voice.lang;
+    u.rate = 0.9; // slow and clear
+    speechSynthesis.speak(u);
+  }
+
+  // ---------- chat log ----------
+  function addMsg(text, who, opts = {}) {
+    const div = document.createElement('div');
+    div.className = `msg ${who}` + (opts.danger ? ' danger' : '') + (opts.sup ? ' sup' : '');
+    div.textContent = text;
+    if (who === 'bot') {
+      const play = document.createElement('button');
+      play.className = 'play';
+      play.textContent = '🔊';
+      play.title = 'Play again';
+      play.onclick = () => speak(text);
+      div.appendChild(play);
+    }
+    if (opts.meta) {
+      const m = document.createElement('span');
+      m.className = 'meta';
+      m.textContent = opts.meta;
+      div.appendChild(m);
+    }
+    $('#chat').appendChild(div);
+    div.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function botSay(text, opts) { addMsg(text, 'bot', opts); speak(text); }
+
+  // ---------- server calls (with offline queue) ----------
+  async function post(url, body) {
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }
+
+  async function send(text) {
+    addMsg(text, 'me');
+    $('#micHint').textContent = UI[lang].thinking;
+    const body = { sessionId, workerName: name, lang, text };
+    if (!navigator.onLine) {
+      queue.push(body); store.set('queue', queue);
+      botSay(phrase('offline'));
+      $('#micHint').textContent = UI[lang].tap;
+      return;
+    }
+    try {
+      const out = await post('/api/talk', body);
+      let meta = '';
+      if (out.escalated) meta = '↗ Sent to supervisor';
+      if (out.data && out.data.name) meta = (meta ? meta + ' · ' : '') + `${out.data.visitType}${out.data.source === 'ai' ? ' · AI' : ''}`;
+      botSay(out.reply, { danger: out.danger, meta });
+    } catch (e) {
+      queue.push(body); store.set('queue', queue);
+      botSay(phrase('offline'));
+    }
+    $('#micHint').textContent = UI[lang].tap;
+  }
+
+  async function flushQueue() {
+    while (queue.length && navigator.onLine) {
+      const body = queue[0];
+      try {
+        const out = await post('/api/talk', body);
+        queue.shift(); store.set('queue', queue);
+        botSay(out.reply, { danger: out.danger, meta: 'Sent after reconnecting' });
+      } catch (e) { break; }
+    }
+  }
+  window.addEventListener('online', flushQueue);
+
+  // ---------- listening ----------
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null;
+  let listening = false;
+  let silenceTimer = null;
+  let heardSomething = false;
+
+  function stopListening() {
+    clearTimeout(silenceTimer);
+    listening = false;
+    $('#micBtn').classList.remove('listening');
+    $('#micHint').textContent = UI[lang].tap;
+    if (rec) try { rec.stop(); } catch (e) { /* already stopped */ }
+  }
+
+  function handleHeard(text, confidence) {
+    // If we already asked "did you mean...?", treat this as her yes/no.
+    if (pendingLowConfidence) {
+      const t = text.toLowerCase();
+      const yes = ['haan', 'han', 'हाँ', 'हां', 'yes', 'হ্যাঁ', 'ஆம்', 'சரி', 'ঠিক', 'सही'].some(w => t.includes(w));
+      const said = pendingLowConfidence;
+      pendingLowConfidence = null;
+      if (yes) return send(said);
+      return botSay(phrase('notClear'));
+    }
+    // Chrome reports 0 when it does not know; only act on a real low score.
+    if (confidence > 0 && confidence < 0.45) {
+      addMsg(text, 'me', { meta: 'not sure I heard this right' });
+      pendingLowConfidence = text;
+      return botSay(phrase('confirmMeaning', { text }));
+    }
+    send(text);
+  }
+
+  function startListening() {
+    if (!SR) {
+      botSay('This browser cannot listen. Please use Chrome on Android or desktop, or type below.');
+      return;
+    }
+    speechSynthesis.cancel();
+    rec = new SR();
+    rec.lang = status.languages[lang].speech;
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    heardSomething = false;
+    rec.onresult = e => {
+      heardSomething = true;
+      const r = e.results[0][0];
+      stopListening();
+      if (!r.transcript.trim()) return botSay(phrase('notClear'));
+      handleHeard(r.transcript.trim(), r.confidence);
+    };
+    rec.onerror = e => {
+      stopListening();
+      if (e.error === 'no-speech') botSay(phrase('silence'));
+      else if (e.error === 'network') botSay(phrase('offline'));
+      else if (e.error === 'not-allowed') botSay('Please allow microphone access, or type below.');
+      else if (e.error === 'language-not-supported') addMsg(`Speech recognition for ${status.languages[lang].name} is not available in this browser. Please type below.`, 'note');
+      else botSay(phrase('notClear'));
+    };
+    rec.onend = () => { if (listening && !heardSomething) stopListening(); };
+    rec.start();
+    listening = true;
+    $('#micBtn').classList.add('listening');
+    $('#micHint').textContent = UI[lang].listening;
+    // Stop after 8 seconds of silence.
+    silenceTimer = setTimeout(() => { if (!heardSomething) { stopListening(); botSay(phrase('silence')); } }, 8000);
+  }
+
+  $('#micBtn').onclick = () => (listening ? stopListening() : startListening());
+  $('#typeForm').onsubmit = e => {
+    e.preventDefault();
+    const v = $('#typeInput').value.trim();
+    if (v) { $('#typeInput').value = ''; send(v); }
+  };
+  document.querySelectorAll('[data-say]').forEach(b => {
+    b.onclick = () => send(UI[lang][b.dataset.say + 'Say']);
+  });
+
+  // ---------- documents ----------
+  $('#docBtn').onclick = () => $('#docPanel').classList.toggle('hidden');
+
+  async function readDoc(body, label) {
+    addMsg(label, 'me');
+    $('#docPanel').classList.add('hidden');
+    try {
+      const out = await post('/api/read-doc', { sessionId, lang, ...body });
+      botSay(out.reply);
+      if (out.keyNotSet) $('#docPanel').classList.remove('hidden');
+    } catch (e) { botSay(phrase('offline')); }
+  }
+
+  $('#photoInput').onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const img = new Image();
+    const reader = new FileReader();
+    reader.onload = () => {
+      img.onload = () => {
+        // Shrink big phone photos before sending (saves data on slow networks).
+        const scale = Math.min(1, 1400 / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = img.width * scale; c.height = img.height * scale;
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        readDoc({ image: c.toDataURL('image/jpeg', 0.8) }, '📷 Photo');
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  function renderSamples() {
+    $('#sampleList').innerHTML = '';
+    status.samples.forEach(s => {
+      const b = document.createElement('button');
+      b.className = 'chip';
+      b.textContent = '📄 ' + (s.title[lang] || s.title.en);
+      b.onclick = () => readDoc({ sampleId: s.id }, '📄 ' + (s.title[lang] || s.title.en));
+      $('#sampleList').appendChild(b);
+    });
+  }
+
+  // ---------- supervisor replies ----------
+  async function pollMessages() {
+    try {
+      const res = await fetch('/api/messages?sessionId=' + encodeURIComponent(sessionId));
+      const msgs = await res.json();
+      msgs.forEach(m => botSay(phrase('supervisorReply', { reply: m.reply }), { sup: true, meta: 'Re: ' + m.question }));
+    } catch (e) { /* offline, try later */ }
+  }
+
+  // ---------- setup & language ----------
+  function applyLang() {
+    document.documentElement.lang = lang;
+    $('#langBtn').textContent = status.languages[lang].name;
+    document.querySelectorAll('[data-k]').forEach(el => { el.textContent = UI[lang][el.dataset.k]; });
+    $('#micHint').textContent = UI[lang].tap;
+    renderSamples();
+  }
+
+  function showSetup() {
+    $('#main').classList.add('hidden');
+    $('#setup').classList.remove('hidden');
+    $('#nameInput').value = name;
+    const grid = $('#langGrid');
+    grid.innerHTML = '';
+    Object.entries(status.languages).forEach(([code, info]) => {
+      const b = document.createElement('button');
+      b.textContent = info.name;
+      if (code === lang) b.classList.add('sel');
+      b.onclick = () => {
+        lang = code;
+        grid.querySelectorAll('button').forEach(x => x.classList.remove('sel'));
+        b.classList.add('sel');
+        speak(phrase('welcome'));
+      };
+      grid.appendChild(b);
+    });
+  }
+
+  $('#startBtn').onclick = () => {
+    if (!lang) lang = 'hi';
+    name = $('#nameInput').value.trim() || 'ASHA';
+    store.set('lang', lang); store.set('name', name);
+    $('#setup').classList.add('hidden');
+    $('#main').classList.remove('hidden');
+    applyLang();
+    $('#chat').innerHTML = '';
+    botSay(phrase('welcome'));
+  };
+  $('#langBtn').onclick = showSetup;
+
+  async function init() {
+    status = await (await fetch('/api/status')).json();
+    const banner = $('#aiBanner');
+    if (status.aiConfigured) {
+      banner.textContent = '✨ AI on · answers only from official guidelines';
+      banner.classList.add('on');
+    } else {
+      banner.textContent = '✓ Works without internet AI · answers only from official guidelines (sample data)';
+      banner.classList.add('on');
+    }
+    if (!lang || !status.languages[lang]) { showSetup(); return; }
+    $('#main').classList.remove('hidden');
+    applyLang();
+    botSay(phrase('welcome'));
+    flushQueue();
+  }
+
+  init();
+  setInterval(pollMessages, 8000);
+})();
+
+</script>
+<script>
+// Supervisor inbox: answer escalated questions, see danger alerts and visit logs.
+(() => {
+  const listEl = document.getElementById('list');
+  const drafts = {}; // keep typed replies across refreshes
+
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const time = iso => new Date(iso).toLocaleString();
+
+  async function load() {
+    const [items, visits] = await Promise.all([
+      fetch('/api/escalations').then(r => r.json()),
+      fetch('/api/visits').then(r => r.json())
+    ]);
+    const open = items.filter(i => !i.reply).length;
+    const danger = items.filter(i => i.type === 'danger').length;
+    document.getElementById('counts').textContent = `${open} waiting · ${danger} danger alert${danger === 1 ? '' : 's'} · ${visits.length} visit${visits.length === 1 ? "" : "s"} logged`;
+
+    // Keep focus while the supervisor is typing.
+    if (listEl.contains(document.activeElement)) return renderVisits(visits);
+
+    listEl.innerHTML = items.length ? '' : '<p class="muted" style="padding:0 4px">No questions yet. Ask ASHA Saathi something it cannot answer, e.g. "Mera bhatta kab aayega?"</p>';
+    items.forEach(i => {
+      const div = document.createElement('div');
+      div.className = 'sup-item' + (i.type === 'danger' ? ' danger' : '');
+      const badge = i.type === 'danger' ? '<span class="badge danger">DANGER SIGN</span>' : i.reply ? '<span class="badge done">Answered</span>' : '<span class="badge">Waiting</span>';
+      div.innerHTML = `
+        <h3>${esc(i.workerName)} ${badge}</h3>
+        <p class="q"><strong>Summary:</strong> ${esc(i.summary)}</p>
+        <p class="q muted">She said (${esc(i.lang)}): “${esc(i.question)}” · ${time(i.createdAt)}</p>
+        ${i.reply
+          ? `<p class="q"><strong>Your reply:</strong> ${esc(i.reply)} ${i.delivered ? '· ✓ heard by worker' : '· sending…'}</p>`
+          : `<textarea data-id="${i.id}" placeholder="Type your answer in simple words">${esc(drafts[i.id] || '')}</textarea>
+             <button class="chip" data-send="${i.id}">Send voice reply</button>`}
+      `;
+      listEl.appendChild(div);
+    });
+    listEl.querySelectorAll('textarea').forEach(t => { t.oninput = () => { drafts[t.dataset.id] = t.value; }; });
+    listEl.querySelectorAll('[data-send]').forEach(b => {
+      b.onclick = async () => {
+        const reply = (drafts[b.dataset.send] || '').trim();
+        if (!reply) return;
+        await fetch(`/api/escalations/${b.dataset.send}/reply`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reply })
+        });
+        delete drafts[b.dataset.send];
+        b.blur();
+        load();
+      };
+    });
+    renderVisits(visits);
+  }
+
+  function renderVisits(visits) {
+    document.getElementById('visits').innerHTML = visits.map(v => `
+      <tr><td>${esc(v.workerName)}</td><td>${esc(v.name)}</td><td>${esc(v.visitType)}${v.pregnancyMonth ? ' · month ' + esc(v.pregnancyMonth) : ''}</td>
+      <td>${esc((v.observations || []).join(', '))}</td><td>${esc((v.medicinesNeeded || []).join(', '))}</td><td>${esc(v.followUpDate)}</td></tr>`).join('')
+      || '<tr><td colspan="6" class="muted">No visits yet. On the worker app say "Visit likho".</td></tr>';
+  }
+
+  load();
+  setInterval(load, 3000);
+  window.__supLoad = load;
+})();
+
+</script>
+</body>
+</html>
